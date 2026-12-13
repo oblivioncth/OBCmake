@@ -51,7 +51,10 @@ endmacro()
 # - Calls ob_setup_verbose_versioning() and defines PROJECT_VERSION_VERBOSE to the result
 # - Defines PROJECT_FILE_TEMPLATES set to "${CMAKE_CURRENT_SOURCE_DIR}/cmake/file_templates"
 # - Appends "${CMAKE_CURRENT_SOURCE_DIR}/cmake/module" to CMAKE_MODULE_PATH
+# - Defines PROJECT_FORMAL_NAME(_UC)(_LC) set to passed argument, PROJECT_NAME if not set
 # - Defines PROJECT_NAMESPACE(_UC)(_LC) set to passed argument, PROJECT_NAME if not set
+# - Defines PROJECT_ORGANIZATION(_UC)(_LC) set to passed argument, undefined if not set
+# - Defines PROJECT_DOMAIN(_UC)(_LC) set to passed argument, undefined if not set
 #
 # TODO: Add tuneable arguments to this as needed
 
@@ -61,6 +64,9 @@ macro(ob_standard_project_setup)
     # Arguments   
     set(ova
         NAMESPACE
+        FORMAL_NAME
+        ORGANIZATION
+        DOMAIN
     )
         
     # Parse arguments
@@ -127,7 +133,16 @@ macro(ob_standard_project_setup)
     list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake/module")
     set(PROJECT_FILE_TEMPLATES "${CMAKE_CURRENT_SOURCE_DIR}/cmake/file_templates")
 
-    # Define namespace var
+    # Define formal name vars
+    if(__OB_PROJ_SETUP_FORMAL_NAME)
+        set(PROJECT_FORMAL_NAME "${__OB_PROJ_SETUP_FORMAL_NAME}")
+    else()
+        set(PROJECT_FORMAL_NAME "${PROJECT_NAME}")
+    endif()
+    string(TOLOWER ${PROJECT_FORMAL_NAME} PROJECT_FORMAL_NAME_LC)
+    string(TOUPPER ${PROJECT_FORMAL_NAME} PROJECT_FORMAL_NAME_UC)
+
+    # Define namespace vars
     if(__OB_PROJ_SETUP_NAMESPACE)
         set(PROJECT_NAMESPACE "${__OB_PROJ_SETUP_NAMESPACE}")
     else()
@@ -135,6 +150,20 @@ macro(ob_standard_project_setup)
     endif()
     string(TOLOWER ${PROJECT_NAMESPACE} PROJECT_NAMESPACE_LC)
     string(TOUPPER ${PROJECT_NAMESPACE} PROJECT_NAMESPACE_UC)
+    
+    # Define org vars
+    if(__OB_PROJ_SETUP_ORGANIZATION)
+        set(PROJECT_ORGANIZATION "${__OB_PROJ_SETUP_ORGANIZATION}")
+        string(TOLOWER ${PROJECT_ORGANIZATION} PROJECT_ORGANIZATION_LC)
+        string(TOUPPER ${PROJECT_ORGANIZATION} PROJECT_ORGANIZATION_UC)
+    endif()
+    
+    # Define domain vars
+    if(__OB_PROJ_SETUP_DOMAIN)
+        set(PROJECT_DOMAIN "${__OB_PROJ_SETUP_DOMAIN}")
+        string(TOLOWER ${PROJECT_DOMAIN} PROJECT_DOMAIN_LC)
+        string(TOUPPER ${PROJECT_DOMAIN} PROJECT_DOMAIN_UC)
+    endif()
 endmacro()
 
 function(__ob_split_target_config_nsa_str str ns_out alias_out)
