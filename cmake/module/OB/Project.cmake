@@ -37,6 +37,57 @@ macro(ob_top_level_project_setup)
     endif()
 endmacro()
 
+# Defines:
+# - PROJECT_GITHUB_URL (format https://github.com/<owner>/<project>)
+# - PROJECT_GITHUB_PAGES_URL (format https://<owner>.github.io/<project>)
+#
+# Where the components are determined as follows:
+#   <project> - 'REPO' arg if specified, else 'PROJECT_NAME'
+#   <owner> - 'USER_ORG' arg if specified, else 'PROJECT_ORGANIZATION'
+#   
+macro(ob_project_github_urls)
+    __ob_command(ob_standard_project_setup "3.0.0")
+    # TODO: Have this and other macros cleanup ALL temporary variables, including the parse_arg style ones (mostly what seems left leaking atm)
+    
+    # Arguments
+    set(ova
+        REPO
+        USER_ORG
+    )
+    
+    # Parse arguments
+    include(OB/Utility)
+    ob_parse_arguments(__OB_PROJ_GITHUB "" "${ova}" "" "" ${ARGN})
+    
+    # Get repo
+    if(__OB_PROJ_GITHUB_REPO)
+        set(__repo "${__OB_PROJ_GITHUB_REPO}")
+    elseif(PROJECT_NAME) 
+        set(__repo "${PROJECT_NAME}")
+    else()
+        message(FATAL_ERROR "'REPO' must be specified if 'PROJECT_NAME' is not defined!" )
+    endif()
+    
+    # Get user/org
+    if(__OB_PROJ_GITHUB_USER_ORG)
+        set(__userorg "${__OB_PROJ_GITHUB_USER_ORG}")
+    elseif(PROJECT_ORGANIZATION) 
+        set(__userorg "${PROJECT_ORGANIZATION}")
+    else()
+        message(FATAL_ERROR "'USER_ORG' must be specified if 'PROJECT_ORGANIZATION' is not defined!" )
+    endif()
+    string(TOLOWER ${__userorg} __userorg_lc)
+
+    # Define URLs
+    set(PROJECT_GITHUB_URL "https://github.com/${__userorg}/${__repo}")
+    set(PROJECT_GITHUB_PAGES_URL "https://${__userorg_lc}.github.io/${__repo}")
+    
+    # Cleanup
+    unset(__repo)
+    unset(__userorg)
+    unset(__userorg_lc)
+endmacro()
+
 # Performs additional setup of a project
 #
 # - Defines PROJECT_NAME_LC and PROJECT_NAME_UC, self-explanatory
@@ -55,13 +106,19 @@ endmacro()
 # - Defines PROJECT_NAMESPACE(_UC)(_LC) set to passed argument, PROJECT_NAME if not set
 # - Defines PROJECT_ORGANIZATION(_UC)(_LC) set to passed argument, undefined if not set
 # - Defines PROJECT_DOMAIN(_UC)(_LC) set to passed argument, undefined if not set
+#   - If 'DOMAIN_GITHUB' is used, takes precedence over 'DOMAIN', uses 'github' as the domain, and also
+#     calls `ob_project_github_urls` with no arguments (so PROJECT_NAME is the repo, and 'github' will be the USER_ORG)
 #
 # TODO: Add tuneable arguments to this as needed
 
 macro(ob_standard_project_setup)
     __ob_command(ob_standard_project_setup "3.21.0")
 
-    # Arguments   
+    # Arguments
+    set(opt
+        DOMAIN_GITHUB
+    )
+    
     set(ova
         NAMESPACE
         FORMAL_NAME
@@ -71,7 +128,7 @@ macro(ob_standard_project_setup)
         
     # Parse arguments
     include(OB/Utility)
-    ob_parse_arguments(__OB_PROJ_SETUP "" "${ova}" "" "" ${ARGN})
+    ob_parse_arguments(__OB_PROJ_SETUP "${opt}" "${ova}" "" "" ${ARGN})
 
     # Note current cmake minimum version
     set(PROJECT_CMAKE_MINIMUM_REQUIRED_VERSION "${CMAKE_MINIMUM_REQUIRED_VERSION}")
@@ -159,7 +216,12 @@ macro(ob_standard_project_setup)
     endif()
     
     # Define domain vars
-    if(__OB_PROJ_SETUP_DOMAIN)
+    if(__OB_PROJ_SETUP_DOMAIN_GITHUB)
+        set(PROJECT_DOMAIN "github")
+        string(TOLOWER ${PROJECT_DOMAIN} PROJECT_DOMAIN_LC)
+        string(TOUPPER ${PROJECT_DOMAIN} PROJECT_DOMAIN_UC)
+        ob_project_github_urls()
+    elseif(__OB_PROJ_SETUP_DOMAIN)
         set(PROJECT_DOMAIN "${__OB_PROJ_SETUP_DOMAIN}")
         string(TOLOWER ${PROJECT_DOMAIN} PROJECT_DOMAIN_LC)
         string(TOUPPER ${PROJECT_DOMAIN} PROJECT_DOMAIN_UC)
