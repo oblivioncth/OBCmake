@@ -38,11 +38,12 @@ macro(ob_top_level_project_setup)
 endmacro()
 
 # Defines:
-# - PROJECT_GITHUB_URL (format https://github.com/<owner>/<project>)
-# - PROJECT_GITHUB_PAGES_URL (format https://<owner>.github.io/<project>)
+# - PROJECT_GITHUB_URL (format https://github.com/<owner>/<repo>)
+# - PROJECT_GITHUB_PAGES_URL (format https://<owner>.github.io/<repo>)
+# - PROJECT_GITHUB_API_URL (format https://api.github.com/repos/<owner>/<repo>)
 #
 # Where the components are determined as follows:
-#   <project> - 'REPO' arg if specified, else 'PROJECT_NAME'
+#   <repo> - 'REPO' arg if specified, else 'PROJECT_NAME'
 #   <owner> - 'USER_ORG' arg if specified, else 'PROJECT_ORGANIZATION'
 #   
 macro(ob_project_github_urls)
@@ -81,6 +82,7 @@ macro(ob_project_github_urls)
     # Define URLs
     set(PROJECT_GITHUB_URL "https://github.com/${__userorg}/${__repo}")
     set(PROJECT_GITHUB_PAGES_URL "https://${__userorg_lc}.github.io/${__repo}")
+    set(PROJECT_GITHUB_API_URL "https://api.github.com/repos/${__userorg}/${__repo}")
     
     # Cleanup
     unset(__repo)
