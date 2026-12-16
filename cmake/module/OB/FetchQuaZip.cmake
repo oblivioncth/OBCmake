@@ -158,7 +158,11 @@ function(ob_fetch_quazip)
     # CMP0135 was introduced; that policy controls the timestamp of extracted files. For QuaZip it likely doesn't matter
     # either way but not having the policy set triggers an annoying warning and the NEW behavior is generally deemed as
     # more "correct" for a majority of cases, so we turn that on explicitly here.
+    #
+    # It also manipulates it's fetches in a way that the new behavior of policy CMP0168 breaks, so we also have to set that
+    # to old.
     set(CMAKE_POLICY_DEFAULT_CMP0135 NEW)
+    set(CMAKE_POLICY_DEFAULT_CMP0168 OLD)
 
     FetchContent_Declare(
         QuaZip
