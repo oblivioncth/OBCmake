@@ -14,6 +14,7 @@ include("${__OB_CMAKE_PRIVATE}/common.cmake")
 #   <target>
 #   NAME name
 #   PREFIX prefix
+#   SCOPE scope
 #   VARS vars...
 # )
 #
@@ -27,6 +28,12 @@ include("${__OB_CMAKE_PRIVATE}/common.cmake")
 # The PREFIX argument is an optional prefix that is prepended to all macro names.
 # No '_' is automatically inserted afterwards so if that is what you desire you
 # must add it as part of the prefix yourself.
+#
+# The SCOPE argument controls how the generated header and its include path are
+# added to the target. It accepts PRIVATE, PUBLIC, or INTERFACE and defaults to
+# PRIVATE. PUBLIC and INTERFACE usage requirements propagate to consumers; a
+# consumer can keep them from propagating further by linking to this target
+# privately.
 #
 # The VARS argument needs to be a list of key/value pairs, with each acting as
 # a macro name and value respectively
@@ -73,6 +80,7 @@ function(ob_add_cpp_vars target)
     set(oneValueArgs
         NAME
         PREFIX
+        SCOPE
     )
     set(multiValueArgs
         VARS
@@ -86,6 +94,13 @@ function(ob_add_cpp_vars target)
     # Parse arguments
     include(OB/Utility)
     ob_parse_arguments(CPP_VARS "" "${oneValueArgs}" "${multiValueArgs}" "${requiredArgs}" ${ARGN})
+
+    # Handle defaults and validate the target usage scope
+    if(NOT CPP_VARS_SCOPE)
+        set(CPP_VARS_SCOPE "PRIVATE")
+    elseif(NOT CPP_VARS_SCOPE MATCHES "^(PRIVATE|PUBLIC|INTERFACE)$")
+        message(FATAL_ERROR "${CMAKE_CURRENT_FUNCTION} SCOPE must be PRIVATE, PUBLIC, or INTERFACE!")
+    endif()
 
     # Validate VARS input
     list(LENGTH CPP_VARS_VARS __VARSC)
@@ -127,8 +142,8 @@ function(ob_add_cpp_vars target)
     )
 
     # Add file to target
-    target_sources(${target} PRIVATE "${GENERATED_PATH}")
+    target_sources(${target} ${CPP_VARS_SCOPE} "${GENERATED_PATH}")
 
     # Ensure that generated source path is included if not already
-    target_include_directories(${target} PRIVATE "${GENERATED_DIR}")
+    target_include_directories(${target} ${CPP_VARS_SCOPE} "${GENERATED_DIR}")
 endfunction()
