@@ -110,6 +110,12 @@ endmacro()
 # - Defines PROJECT_DOMAIN(_UC)(_LC) set to passed argument, undefined if not set
 #   - If 'DOMAIN_GITHUB' is used, takes precedence over 'DOMAIN', uses 'github' as the domain, and also
 #     calls `ob_project_github_urls` with no arguments (so PROJECT_NAME is the repo, and 'github' will be the USER_ORG)
+#   - This also causes TLD to be ignored
+# - Defines PROJECT_ORGANIZATION_DOMAIN, PROJECT_ORGANIZATION_DOMAIN_REVERSE, ROJECT_FULL_DOMAIN, and PROJECT_FULL_DOMAIN_REVERSE if both DOMAIN and TLD are provided
+#   - PROJECT_ORGANIZATION_DOMAIN = project_name.domain.tld
+#   - PROJECT_ORGANIZATION_DOMAIN_REVERSE = tld.domain.project_name
+#   - PROJECT_FULL_DOMAIN = domain.tld
+#   - PROJECT_FULL_DOMAIN_REVERSE = tld.domain
 #
 # TODO: Add tuneable arguments to this as needed
 
@@ -126,6 +132,7 @@ macro(ob_standard_project_setup)
         FORMAL_NAME
         ORGANIZATION
         DOMAIN
+        TLD
     )
         
     # Parse arguments
@@ -227,6 +234,14 @@ macro(ob_standard_project_setup)
         set(PROJECT_DOMAIN "${__OB_PROJ_SETUP_DOMAIN}")
         string(TOLOWER ${PROJECT_DOMAIN} PROJECT_DOMAIN_LC)
         string(TOUPPER ${PROJECT_DOMAIN} PROJECT_DOMAIN_UC)
+        
+        if(__OB_PROJ_SETUP_TLD)
+            string(TOLOWER ${__OB_PROJ_SETUP_TLD} __OB_PROJ_SETUP_TLD_LC)
+            set(PROJECT_ORGANIZATION_DOMAIN "${PROJECT_DOMAIN_LC}.${__OB_PROJ_SETUP_TLD_LC}")
+            set(PROJECT_FULL_DOMAIN "${PROJECT_NAME_LC}.${PROJECT_DOMAIN_LC}.${__OB_PROJ_SETUP_TLD_LC}")
+            set(PROJECT_ORGANIZATION_DOMAIN_REVERSE "${__OB_PROJ_SETUP_TLD_LC}.${PROJECT_DOMAIN_LC}")
+            set(PROJECT_FULL_DOMAIN_REVERSE "${__OB_PROJ_SETUP_TLD_LC}.${PROJECT_DOMAIN_LC}.${PROJECT_NAME_LC}")
+        endif()
     endif()
 endmacro()
 
